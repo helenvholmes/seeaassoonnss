@@ -4,6 +4,7 @@ import { CANVAS_WIDTH, type Layout, type Placement, type QuoteItem, type SeasonD
 import { units } from "../geometry";
 import { FONT_STACKS, quoteSize } from "../ItemContent";
 import { MarkdownTextarea } from "./MarkdownTextarea";
+import { curlTyped } from "@/lib/smart-quotes";
 
 /**
  * Edits a quote's text where it sits on the canvas, in its own font, size and color.
@@ -68,7 +69,7 @@ export function InlineQuoteEditor(props: {
         aria-label="Season title"
         value={doc.title}
         onChange={(e) => {
-          const title = e.target.value.replace(/\n/g, " ");
+          const title = curlTyped(e.target, e.nativeEvent, doc.title).replace(/\n/g, " ");
           change((d) => ({ ...d, title }), "season:title");
         }}
       />

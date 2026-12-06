@@ -67,7 +67,7 @@ test.describe("editing items", () => {
     await expect(editor).not.toHaveValue("A summer of trainsX");
   });
 
-  test("straight quotes typed into a quote show as curly quotes", async ({ page }) => {
+  test("straight quotes typed into a quote curl in the box and on the page", async ({ page }) => {
     await openEditor(page, "editor-quote");
     const quote = page.locator(".editor-canvas .item.item-quote");
     const { x, y } = await center(quote);
@@ -76,10 +76,15 @@ test.describe("editing items", () => {
     await expect(editor).toBeFocused();
     await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.type(`She said, "Well ma'am, it's 5:30."`);
+    // The box curls them as they are typed.
+    await expect(editor).toHaveValue("She said, “Well ma’am, it’s 5:30.”");
+    // Typing in the middle keeps the cursor in place.
+    for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowLeft");
+    await page.keyboard.type(`"about" `);
+    await expect(editor).toHaveValue("She said, “Well ma’am, it’s “about” 5:30.”");
     await page.keyboard.press("Escape");
     await expect(editor).toBeHidden();
-    // What was typed is kept as typed; what is shown is set with curly quotes.
-    await expect(quote).toContainText("She said, “Well ma’am, it’s 5:30.”");
+    await expect(quote).toContainText("She said, “Well ma’am, it’s “about” 5:30.”");
   });
 
   test("⌘S does not open the browser's save dialog; it says the editor saves on its own", async ({ page }) => {

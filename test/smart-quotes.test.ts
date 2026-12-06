@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { remarkSmartQuotes, smartQuotes } from "../src/lib/smart-quotes.ts";
+import { curlInserted, remarkSmartQuotes, smartQuotes } from "../src/lib/smart-quotes.ts";
 
 test("double quotes open after a space and close after a word or full stop", () => {
   assert.equal(
@@ -41,4 +41,20 @@ test("the remark plugin carries context across runs of text", () => {
   assert.equal(p[0].children[0].value, "“");
   assert.equal(p[0].children[2].value, "” end");
   assert.equal(p[1].children[0].value, "“new”");
+});
+
+test("only the inserted text is curled, using the character before it", () => {
+  // A quote typed after "said ": opens.
+  assert.equal(curlInserted('said "', 5, 6), "said \u201c");
+  // A quote typed after a word: closes.
+  assert.equal(curlInserted('"no"', 3, 4), '"no\u201d');
+  // Straight quotes outside the inserted range stay as they are.
+  assert.equal(curlInserted(`5'10" it's`, 8, 10), `5'10" it\u2019s`);
+});
+
+test("only the inserted text is curled, using the character before it", () => {
+  assert.equal(curlInserted('said "', 5, 6), "said \u201c");
+  assert.equal(curlInserted('"no"', 3, 4), '"no\u201d');
+  // Straight quotes outside the inserted range stay as they are.
+  assert.equal(curlInserted(`5'10" it's`, 8, 9), `5'10" it\u2019s`);
 });

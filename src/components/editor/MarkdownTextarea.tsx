@@ -1,13 +1,14 @@
 "use client";
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, type TextareaHTMLAttributes } from "react";
 import { shortcutStyle, toggleMarkdown } from "@/lib/markdown-format";
+import { curlTyped } from "@/lib/smart-quotes";
 
 type Props = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onChange"> & {
   value: string;
   onChange: (value: string) => void;
 };
 
-/** A textarea for Markdown: Cmd+B makes the selection **bold**, Cmd+I makes it _italic_. */
+/** A textarea for Markdown: Cmd+B makes the selection **bold**, Cmd+I makes it _italic_; quotes curl as they are typed. */
 export const MarkdownTextarea = forwardRef<HTMLTextAreaElement, Props>(function MarkdownTextarea({ value, onChange, onKeyDown, ...rest }, ref) {
   const el = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => el.current!);
@@ -24,7 +25,7 @@ export const MarkdownTextarea = forwardRef<HTMLTextAreaElement, Props>(function 
     <textarea
       ref={el}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => onChange(curlTyped(e.target, e.nativeEvent, value))}
       onKeyDown={(e) => {
         onKeyDown?.(e);
         const style = shortcutStyle(e);

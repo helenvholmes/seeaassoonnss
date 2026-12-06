@@ -52,3 +52,33 @@ export function remarkSmartQuotes() {
     visit(tree);
   };
 }
+
+/**
+ * Curls the quotes in value[start, end), the text just typed or pasted, looking
+ * at the character before it for context.
+ */
+export function curlInserted(value: string, start: number, end: number): string {
+  start = Math.max(0, start);
+  if (end <= start) return value;
+  return value.slice(0, start) + smartQuotes(value.slice(start, end), value[start - 1] ?? "") + value.slice(end);
+}
+
+/**
+ * For a text field's change event: curls the quotes just typed or pasted, in
+ * place, keeping the cursor where it was, and returns the field's new value.
+ * Deleting and line breaks leave the text alone.
+ */
+export function curlTyped(el: HTMLInputElement | HTMLTextAreaElement, event: Event, before: string): string {
+  const input = event as InputEvent;
+  const kind = input.inputType ?? "";
+  if (!kind.startsWith("insert") || kind === "insertLineBreak" || kind === "insertParagraph") return el.value;
+  const caret = el.selectionEnd ?? el.value.length;
+  const length = input.data != null ? input.data.length : Math.max(0, el.value.length - before.length);
+  const next = curlInserted(el.value, caret - length, caret);
+  if (next !== el.value) {
+    const start = el.selectionStart;
+    el.value = next;
+    el.setSelectionRange(start, caret);
+  }
+  return next;
+}

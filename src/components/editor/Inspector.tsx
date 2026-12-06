@@ -1,6 +1,7 @@
 "use client";
 
 import { MarkdownTextarea } from "./MarkdownTextarea";
+import { curlTyped } from "@/lib/smart-quotes";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/client";
@@ -346,7 +347,7 @@ function SeasonSettings(props: Props) {
       {layout === "mobile" ? <MobileSettings {...props} /> : null}
       <p className="tools-heading">season</p>
       <Field label="Title">
-        <input type="text" value={doc.title} onChange={(e) => set("title", e.target.value)} />
+        <input type="text" value={doc.title} onChange={(e) => set("title", curlTyped(e.target, e.nativeEvent, doc.title))} />
       </Field>
       <Field label="Subtitle (Markdown: **bold** ⌘B, _italic_ ⌘I)">
         <MarkdownTextarea rows={3} value={doc.subtitle} onChange={(v) => set("subtitle", v)} />
@@ -976,7 +977,7 @@ function ItemSettings(props: Props & { item: Item }) {
                 <MarkdownTextarea rows={6} value={item.content.markdown} onChange={(markdown) => content({ markdown }, "markdown")} />
               </Field>
               <Field label="Source">
-                <input type="text" value={item.content.source} onChange={(e) => content({ source: e.target.value }, "source")} />
+                <input type="text" value={item.content.source} onChange={(e) => content({ source: curlTyped(e.target, e.nativeEvent, item.content.source) }, "source")} />
               </Field>
             </>
           )}
