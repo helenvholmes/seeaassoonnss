@@ -1,5 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
+import { remarkSmartQuotes, smartQuotes } from "@/lib/smart-quotes";
 import type { Item, Layout, MapItem, ModelContent, Placement, PhotoItem, QuoteItem, SeasonDoc, StickerItem } from "@/lib/schema";
 import { BASE_PATH, MAP_VERSION } from "@/lib/client";
 import { CANVAS_WIDTH, MAX_SCALE } from "@/lib/schema";
@@ -23,7 +24,7 @@ export const FONT_STACKS: Record<QuoteItem["content"]["font"], string> = {
 export function SafeMarkdown({ text }: { text: string }) {
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkBreaks]}
+      remarkPlugins={[remarkBreaks, remarkSmartQuotes]}
       allowedElements={["p", "strong", "em", "a", "br"]}
       unwrapDisallowed
       skipHtml
@@ -158,7 +159,7 @@ function Quote({ item, doc, layout, placement, interactive }: { item: QuoteItem;
   if (c.binding === "title") {
     return (
       <h1 className="item-quote item-title" style={style}>
-        {doc.title}
+        {smartQuotes(doc.title)}
       </h1>
     );
   }
@@ -166,7 +167,7 @@ function Quote({ item, doc, layout, placement, interactive }: { item: QuoteItem;
   const body = (
     <>
       <SafeMarkdown text={text} />
-      {c.source && !c.binding ? <p className="item-quote-source">— {c.source}</p> : null}
+      {c.source && !c.binding ? <p className="item-quote-source">— {smartQuotes(c.source, " ")}</p> : null}
     </>
   );
   const effect = c.effect && c.effect !== "none" && interactive ? c.effect : null;
