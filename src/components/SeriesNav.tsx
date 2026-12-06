@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { slashTitle } from "@/lib/layout";
+import { plainTitle } from "@/lib/layout";
 import type { SeriesNavigation } from "@/lib/series";
 
 /**
@@ -19,9 +19,9 @@ export function SeriesMenu({ nav }: { nav: SeriesNavigation }) {
         {nav.parts.map((p) => (
           <li key={p.slug}>
             {p.current ? (
-              <span aria-current="page">{slashTitle(p.title)}</span>
+              <span aria-current="page">{plainTitle(p.title)}</span>
             ) : (
-              <Link href={`/${p.slug}`}>{slashTitle(p.title)}</Link>
+              <Link href={`/${p.slug}`}>{plainTitle(p.title)}</Link>
             )}
           </li>
         ))}
@@ -40,14 +40,14 @@ export function SeriesNext({ nav }: { nav: SeriesNavigation }) {
   return (
     <nav className="series-next" aria-label={`${nav.name}, the series`}>
       {nav.previous ? (
-        <Link href={`/${nav.previous.slug}`} className="series-step series-previous" rel="prev" aria-label={`Previous: ${nav.previous.title}, part ${nav.index} of ${count}`}>
+        <Link href={`/${nav.previous.slug}`} className="series-step series-previous" rel="prev" aria-label={`Previous: ${plainTitle(nav.previous.title)}, part ${nav.index} of ${count}`}>
           <span aria-hidden="true">← </span>
-          {nav.previous.title}
+          {plainTitle(nav.previous.title)}
         </Link>
       ) : null}
       {nav.next ? (
-        <Link href={`/${nav.next.slug}`} className="series-step series-next-link" rel="next" aria-label={`Next: ${nav.next.title}, part ${nav.index + 2} of ${count}`}>
-          {nav.next.title}
+        <Link href={`/${nav.next.slug}`} className="series-step series-next-link" rel="next" aria-label={`Next: ${plainTitle(nav.next.title)}, part ${nav.index + 2} of ${count}`}>
+          {plainTitle(nav.next.title)}
           <span aria-hidden="true"> →</span>
         </Link>
       ) : null}

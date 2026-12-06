@@ -17,9 +17,10 @@ test.describe("reading a series", () => {
     await menu.locator("summary").click();
     const parts = menu.locator(".series-menu-parts li");
     await expect(parts).toHaveCount(3);
-    await expect(parts.nth(1).locator("[aria-current=page]")).toHaveText("// Odyssey p 2");
-    await expect(menu.getByRole("link", { name: "// Odyssey p 1" })).toHaveAttribute("href", "/seasons/odyssey-p-1");
-    await expect(menu.getByRole("link", { name: "// Odyssey p 3" })).toHaveAttribute("href", "/seasons/odyssey-p-3");
+    await expect(parts).toHaveText(["Odyssey p 1", "Odyssey p 2", "Odyssey p 3"]); // no // prefix in a numbered list
+    await expect(parts.nth(1).locator("[aria-current=page]")).toHaveText("Odyssey p 2");
+    await expect(menu.getByRole("link", { name: "Odyssey p 1", exact: true })).toHaveAttribute("href", "/seasons/odyssey-p-1");
+    await expect(menu.getByRole("link", { name: "Odyssey p 3", exact: true })).toHaveAttribute("href", "/seasons/odyssey-p-3");
 
     await menu.locator("summary").click();
     await expect(menu.locator(".series-menu-parts")).toBeHidden();

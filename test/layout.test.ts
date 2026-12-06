@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BOTTOM_SPACE, bottomOf, formatMonth, pageHeight } from "../src/lib/layout.ts";
+import { BOTTOM_SPACE, bottomOf, formatMonth, pageHeight, plainTitle, slashTitle } from "../src/lib/layout.ts";
 import { emptySeasonDoc, seasonDocSchema, type Item } from "../src/lib/schema.ts";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -39,4 +39,13 @@ test("months", () => {
   const old = { ...base } as Record<string, unknown>;
   delete old.month;
   assert.equal(seasonDocSchema.parse(old).month, null, "seasons saved before the month field still load");
+});
+
+test("titles with and without the // prefix", () => {
+  assert.equal(slashTitle("leafy greens"), "// leafy greens");
+  assert.equal(slashTitle("// leafy greens"), "// leafy greens");
+  assert.equal(plainTitle("leafy greens"), "leafy greens");
+  assert.equal(plainTitle("  // leafy greens "), "leafy greens");
+  assert.equal(plainTitle("//"), "untitled");
+  assert.equal(plainTitle(""), "untitled");
 });

@@ -28,6 +28,11 @@ export function slashTitle(title: string): string {
   return t.startsWith("//") ? t : `// ${t}`;
 }
 
+/** "leafy greens": the title without the // prefix, for lists that number their items. */
+export function plainTitle(title: string): string {
+  return title.trim().replace(/^\/\/\s*/, "") || "untitled";
+}
+
 /** "2025-10" → "october 2025" (lowercase, like season titles). */
 export function formatMonth(month: string | null | undefined): string {
   if (!month) return "";
