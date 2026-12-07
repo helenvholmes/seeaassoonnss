@@ -1024,6 +1024,12 @@ function ItemSettings(props: Props & { item: Item }) {
           <Field label="Caption">
             <input type="text" placeholder={item.content.kind === "track" ? "the artist, or why this song" : "for walking home"} value={item.content.caption} onChange={(e) => content({ caption: e.target.value }, "caption")} />
           </Field>
+          <Field label="Player color">
+            <select value={item.content.theme ?? "cover"} onChange={(e) => content({ theme: e.target.value as "cover" | "dark" }, "theme")}>
+              <option value="cover">From the cover art</option>
+              <option value="dark">Dark</option>
+            </select>
+          </Field>
           <a className="small" href={item.content.url} target="_blank" rel="noreferrer">
             Open on Spotify
           </a>

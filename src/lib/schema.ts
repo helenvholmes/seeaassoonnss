@@ -130,6 +130,8 @@ export const playlistSchema = z.object({
     title: z.string().max(500),
     coverUrl: z.string().url().nullable(),
     caption: z.string().max(500),
+    /** Spotify's player look: colored from the cover art (empty or "cover"), or dark. It takes no other color. */
+    theme: z.enum(["cover", "dark"]).optional(),
   }),
 });
 

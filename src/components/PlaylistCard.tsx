@@ -1,58 +1,28 @@
-"use client";
-
-import { useState } from "react";
 import type { PlaylistItem } from "@/lib/schema";
 
 /**
- * A custom card for a Spotify playlist or song, built from oEmbed data. Spotify's own iframe cannot be styled, so it
- * loads only after a click; nothing plays before that.
+ * Spotify's own player for a playlist or song, shown straight away (nothing plays until the reader presses play).
+ * Spotify colors it from the cover art, or dark with theme=0; it takes no other color. In the editor the player
+ * ignores the pointer, so the item can be selected and dragged.
  */
 export function PlaylistCard({ item, interactive }: { item: PlaylistItem; interactive: boolean }) {
-  const [open, setOpen] = useState(false);
-  const { spotifyId, title, coverUrl, caption, url } = item.content;
+  const { spotifyId, title, caption } = item.content;
   const kind = item.content.kind ?? "playlist";
   const noun = kind === "track" ? "song" : "playlist";
+  const theme = item.content.theme === "dark" ? "?theme=0" : "";
 
-  if (open && interactive) {
-    return (
+  return (
+    <div className="playlist-player">
       <iframe
         className="playlist-embed"
         title={`Spotify ${noun}: ${title}`}
-        src={`https://open.spotify.com/embed/${kind}/${spotifyId}`}
+        src={`https://open.spotify.com/embed/${kind}/${spotifyId}${theme}`}
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
         loading="lazy"
+        tabIndex={interactive ? undefined : -1}
+        style={interactive ? undefined : { pointerEvents: "none" }}
       />
-    );
-  }
-
-  const body = (
-    <>
-      {coverUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="playlist-cover" src={coverUrl} alt="" loading="lazy" draggable={false} />
-      ) : (
-        <div className="playlist-cover playlist-cover-empty" />
-      )}
-      <span className="playlist-text">
-        <span className="playlist-label">{noun} ▸</span>
-        <span className="playlist-title">{title || `Spotify ${noun}`}</span>
-        {caption ? <span className="playlist-caption">{caption}</span> : null}
-      </span>
-    </>
-  );
-
-  if (!interactive) return <div className="playlist-card">{body}</div>;
-  return (
-    <a
-      className="playlist-card"
-      href={url}
-      onClick={(e) => {
-        e.preventDefault();
-        setOpen(true);
-      }}
-      aria-label={`Play "${title}" on Spotify`}
-    >
-      {body}
-    </a>
+      {caption ? <p className="playlist-player-caption">{caption}</p> : null}
+    </div>
   );
 }

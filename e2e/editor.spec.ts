@@ -11,7 +11,7 @@ const center = async (l: Locator) => {
 };
 const inspectorText = (page: Page) => page.locator(".editor-inspector").innerText();
 
-async function openEditor(page: Page, fixture: "editor-quote" | "editor-route" | "editor-route-text") {
+async function openEditor(page: Page, fixture: "editor-quote" | "editor-playlist" | "editor-route" | "editor-route-text") {
   await page.goto(`e2e/${fixture}`);
   await expect(page.locator(".editor-canvas")).toBeVisible();
   await expect(items(page).first()).toBeVisible();
@@ -85,6 +85,27 @@ test.describe("editing items", () => {
     await page.keyboard.press("Escape");
     await expect(editor).toBeHidden();
     await expect(quote).toContainText("She said, “Well ma’am, it’s “about” 5:30.”");
+  });
+
+  test("the Spotify player shows without a click, can still be dragged, and turns dark from the inspector; one undo puts it back", async ({ page }) => {
+    await openEditor(page, "editor-playlist");
+    const item = page.locator(".editor-canvas .item").first();
+    const player = item.locator("iframe.playlist-embed");
+    await expect(player).toHaveAttribute("src", "https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M");
+    // Dragging over the player moves the item; the player does not swallow the pointer.
+    const start = await center(item);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 40, start.y + 60, { steps: 6 });
+    await page.mouse.move(start.x + 80, start.y + 120, { steps: 6 });
+    await page.mouse.up();
+    expect((await item.boundingBox())!.y - start.box.y).toBeGreaterThan(80);
+
+    await page.getByLabel("Player color").selectOption("dark");
+    await expect(player).toHaveAttribute("src", /\?theme=0$/);
+    await page.locator(".editor-canvas").click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(player).not.toHaveAttribute("src", /theme=0/);
   });
 
   test("⌘S does not open the browser's save dialog; it says the editor saves on its own", async ({ page }) => {

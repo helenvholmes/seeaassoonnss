@@ -34,6 +34,14 @@ const ROUTE: RouteItem = {
   },
 };
 
+const PLAYLIST: Item = {
+  id: "00000000-0000-4000-8000-000000000003",
+  type: "playlist",
+  desktop: { x: 200, y: 120, w: 300, h: 400, rotation: 0, z: 1, locked: false },
+  mobile: null,
+  content: { url: "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M", kind: "playlist", spotifyId: "37i9dQZF1DXcBWIGoYBM5M", title: "Summer trains", coverUrl: null, caption: "" },
+};
+
 const doc = (title: string, items: Item[]): SeasonDoc => ({ ...emptySeasonDoc(title), items });
 
 /** Two parts of "Odyssey" in the owner's other seasons. */
@@ -92,6 +100,7 @@ function ReaderRouteText() {
 
 export const FIXTURES = {
   "editor-quote": () => <EditorFixture initial={doc("quote", [QUOTE])} />,
+  "editor-playlist": () => <EditorFixture initial={doc("playlist", [PLAYLIST])} />,
   "editor-route": () => <EditorFixture initial={doc("route", [ROUTE])} />,
   "editor-route-text": () => <EditorFixture initial={doc("route and text", [ROUTE, { ...QUOTE, desktop: { ...QUOTE.desktop, x: 1100, y: 500, w: 300 } }])} />,
   "reader-route-text": () => <ReaderRouteText />,
