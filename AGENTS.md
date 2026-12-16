@@ -2,6 +2,11 @@
 
 A single-author Next.js app (served under `/seasons`) that lays out one period of life as one public page. Vercel deploys `main` to seeaassoonnss.app.
 
+## Conventions
+
+- Commit subjects name the area first: "Area: what changed" ("Editor: …", "Series: …").
+- `docs/requirements.md` is the product spec, with a decision log. Read it before changing how a season behaves. If a change contradicts the spec or changes something it describes, ask whether the doc should be updated, and how.
+
 ## Before you commit
 
 Run `npm run lint` (the type check), `npm test`, `npm run test:e2e` and `npm run build`, and commit only once they pass. CI also builds with no environment variables set, as a fresh fork does, so keep the build free of required env vars; and it runs `npm run seed` twice against Postgres, so the seed must leave an existing demo season alone.
