@@ -44,15 +44,19 @@ export function ParallaxPhoto({ attrs, alt, width, height, crop, rotation = 0 }:
     let shownX = 0;
     let shownY = 0;
 
+    // Back to filling the box: with reduced motion, and while the box is off screen,
+    // so a layer never keeps a size from before the window changed (a sidebar opened,
+    // say), which made pages scroll sideways in Firefox.
+    const rest = () => {
+      if (!lastW) return;
+      l.removeAttribute("style");
+      im.removeAttribute("style");
+      l.classList.remove("is-moving", "is-fixed");
+      lastW = lastH = offX = offY = shownX = shownY = 0;
+    };
     const update = () => {
       raf = 0;
-      if (motion.matches) {
-        l.removeAttribute("style");
-        im.removeAttribute("style");
-        l.classList.remove("is-moving", "is-fixed");
-        lastW = lastH = offX = offY = shownX = shownY = 0;
-        return;
-      }
+      if (motion.matches) return rest();
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
       // The box's own (unrotated) position: its center does not move when it rotates.
@@ -63,7 +67,7 @@ export function ParallaxPhoto({ attrs, alt, width, height, crop, rotation = 0 }:
       const cy = r.top + r.height / 2;
       const top = cy - bh / 2;
       // Hidden (the other layout) or off screen: nothing to show.
-      if (!bw || top > vh || top + bh < 0) return;
+      if (!bw || top > vh || top + bh < 0) return rest();
       const layerH = vh * (1 + 2 * PARALLAX_DRIFT);
       if (vw !== lastW || layerH !== lastH) {
         lastW = vw;
@@ -110,9 +114,8 @@ export function ParallaxPhoto({ attrs, alt, width, height, crop, rotation = 0 }:
       motion.removeEventListener("change", schedule);
       ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
-      l.removeAttribute("style");
-      im.removeAttribute("style");
-      l.classList.remove("is-moving", "is-fixed");
+      lastW = 1;
+      rest();
     };
   }, [width, height, crop, rotation]);
 

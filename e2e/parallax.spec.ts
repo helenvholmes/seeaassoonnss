@@ -40,4 +40,26 @@ test.describe("parallax photo", () => {
       expect(below).toBe("page");
     });
   }
+
+  test("a window resized while the photo is off screen does not leave it the old size", async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 900 });
+    await page.goto("e2e/reader-parallax");
+    const layer = page.locator(".parallax-layer");
+    await page.mouse.wheel(0, 900);
+    await expect(layer).toHaveClass(/is-fixed/);
+    // Off screen, the layer goes back to filling its box.
+    await page.mouse.wheel(0, -900);
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(0);
+    await expect(layer).not.toHaveClass(/is-moving/);
+    // A narrower window (a browser sidebar opening, say), then back to the photo.
+    await page.setViewportSize({ width: 1250, height: 900 });
+    await page.mouse.wheel(0, 900);
+    await expect(layer).toHaveClass(/is-fixed/);
+    const state = await page.evaluate(() => {
+      const r = document.querySelector(".parallax-layer")!.getBoundingClientRect();
+      return { right: r.right, clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth };
+    });
+    expect(Math.abs(state.right - state.clientWidth)).toBeLessThan(1);
+    expect(state.scrollWidth).toBe(state.clientWidth);
+  });
 });

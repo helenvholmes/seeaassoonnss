@@ -451,7 +451,7 @@ body.is-dragging-route-start, body.is-dragging-route-start * { cursor: ns-resize
 /* Parallax photo: a screen-sized layer that the script keeps fixed on screen
    (see ParallaxPhoto.tsx). Without the script it simply fills the box. */
 .parallax-layer { position: absolute; inset: 0; }
-.parallax-layer.is-moving { inset: auto; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.parallax-layer.is-moving { inset: auto; left: 0; top: 0; transform-origin: 0 0; will-change: transform; overflow: hidden; }
 /* Fixed layers are not clipped by the frame's overflow, only by its clip-path. */
 .parallax-layer.is-fixed { position: fixed; }
 .photo-frame:has(> .parallax-layer) { clip-path: inset(0); }
