@@ -13,11 +13,16 @@ export const PARALLAX_DRIFT = 0.1;
  * box reveals a different part of it; across the box's pass over the screen the
  * photo also drifts down by 2 × PARALLAX_DRIFT of the screen height.
  *
- * This is done with a scroll handler instead of `position: fixed`, because fixed
- * elements inside a rotated item would be placed relative to the item, not the screen.
- * In a rotated item the layer is turned back by `rotation` about the box's center,
- * so the photo stays level and still on screen. With reduced motion the photo
- * simply fills its box.
+ * In an unrotated item the layer is `position: fixed`, clipped to the box by the
+ * frame's clip-path, so it never adds to the page's width: an absolute screen-wide
+ * layer, though clipped by the frame's overflow, made published pages scroll
+ * sideways in Firefox. The script only moves it for the drift (and makes up for an
+ * ancestor that moves, such as a cursor-follow item, which fixed elements then follow).
+ *
+ * In a rotated item a fixed layer would be placed relative to the item, not the
+ * screen, so there the layer stays absolute and is turned back by `rotation` about
+ * the box's center, so the photo stays level and still on screen. With reduced
+ * motion the photo simply fills its box.
  */
 export function ParallaxPhoto({ attrs, alt, width, height, crop, rotation = 0 }: { attrs: ImgHTMLAttributes<HTMLImageElement>; alt: string; width: number; height: number; crop: Crop | null | undefined; rotation?: number }) {
   const frame = useRef<HTMLDivElement>(null);
@@ -33,14 +38,19 @@ export function ParallaxPhoto({ attrs, alt, width, height, crop, rotation = 0 }:
     let raf = 0;
     let lastW = 0;
     let lastH = 0;
+    // Fixed layer: where its containing block starts on screen, and where the layer was last put.
+    let offX = 0;
+    let offY = 0;
+    let shownX = 0;
+    let shownY = 0;
 
     const update = () => {
       raf = 0;
       if (motion.matches) {
         l.removeAttribute("style");
         im.removeAttribute("style");
-        l.classList.remove("is-moving");
-        lastW = lastH = 0;
+        l.classList.remove("is-moving", "is-fixed");
+        lastW = lastH = offX = offY = shownX = shownY = 0;
         return;
       }
       const vw = document.documentElement.clientWidth;
@@ -68,9 +78,20 @@ export function ParallaxPhoto({ attrs, alt, width, height, crop, rotation = 0 }:
       const drift = (-PARALLAX_DRIFT + 2 * PARALLAX_DRIFT * progress) * vh;
       // Screen position of the layer's top: from -2·drift (start) to 0 (end), so it always covers the screen.
       const screenTop = -PARALLAX_DRIFT * vh + drift;
+      if (!rotation) {
+        // Fixed: place the layer on the screen, less wherever its containing block
+        // starts (the screen itself, unless an ancestor is transformed).
+        l.classList.add("is-moving", "is-fixed");
+        const at = l.getBoundingClientRect();
+        offX += at.left - shownX;
+        offY += at.top - shownY;
+        shownX = 0;
+        shownY = screenTop;
+        l.style.transform = `translate(${-offX}px, ${screenTop - offY}px)`;
+        return;
+      }
       // Map the screen to the box's own frame: move to the box's center, undo its
-      // rotation, then offset by the center's screen position. Unrotated, this is
-      // translate(-left, screenTop - top).
+      // rotation, then offset by the center's screen position.
       l.style.transform = `translate(${bw / 2}px, ${bh / 2}px) rotate(${-rotation}deg) translate(${-cx}px, ${screenTop - cy}px)`;
       l.classList.add("is-moving");
     };
@@ -89,6 +110,9 @@ export function ParallaxPhoto({ attrs, alt, width, height, crop, rotation = 0 }:
       motion.removeEventListener("change", schedule);
       ro.disconnect();
       if (raf) cancelAnimationFrame(raf);
+      l.removeAttribute("style");
+      im.removeAttribute("style");
+      l.classList.remove("is-moving", "is-fixed");
     };
   }, [width, height, crop, rotation]);
 

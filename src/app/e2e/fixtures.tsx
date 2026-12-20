@@ -2,6 +2,7 @@
 // Fixed seasons for the browser tests. See [fixture]/page.tsx.
 import { Editor } from "@/components/editor/Editor";
 import { RouteView } from "@/components/items/RouteView";
+import { LayoutCanvas } from "@/components/SeasonCanvas";
 import { SeriesMenu, SeriesNext } from "@/components/SeriesNav";
 import { seriesNavigation, type SeriesOption } from "@/lib/series";
 import { emptySeasonDoc, type Item, type RouteItem, type SeasonDoc } from "@/lib/schema";
@@ -98,6 +99,23 @@ function ReaderRouteText() {
   );
 }
 
+/** A full-width parallax photo, a screen tall, between two screens of empty page. */
+const PARALLAX: Item = {
+  id: "00000000-0000-4000-8000-000000000004",
+  type: "photo",
+  desktop: { x: 0, y: 900, w: 1440, h: 900, rotation: 0, z: 1, locked: false },
+  mobile: null,
+  content: { mediaId: "00000000-0000-4000-8000-0000000000c1", width: 1600, height: 1000, widths: [640], alt: "", fit: "cover", crop: null, parallax: true },
+};
+
+function ReaderParallax() {
+  return (
+    <main className="season-page">
+      <LayoutCanvas doc={{ ...doc("parallax", [PARALLAX]), desktopHeight: 2700 }} mediaBase="/seasons/local-media" layout="desktop" />
+    </main>
+  );
+}
+
 export const FIXTURES = {
   "editor-quote": () => <EditorFixture initial={doc("quote", [QUOTE])} />,
   "editor-playlist": () => <EditorFixture initial={doc("playlist", [PLAYLIST])} />,
@@ -108,6 +126,7 @@ export const FIXTURES = {
   "reader-series": () => <ReaderSeries />,
   "reader-series-first": () => <ReaderSeries current={1} />,
   "reader-series-last": () => <ReaderSeries current={3} />,
+  "reader-parallax": () => <ReaderParallax />,
 };
 
 export type FixtureName = keyof typeof FIXTURES;

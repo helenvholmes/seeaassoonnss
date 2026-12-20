@@ -200,9 +200,6 @@ body.is-resizing-panel iframe { pointer-events: none; }
    so clicks and drags place the cursor and select text. */
 .editor .item .inline-quote-editor { pointer-events: auto; }
 .badge { position: absolute; top: 4px; left: 4px; font: 10px "IBM Plex Mono", monospace; background: #1d1d1b; color: #fff; padding: 1px 5px; border-radius: 3px; z-index: 1; }
-.badge-warn { background: #b3261e; }
-.editor .item:not(.is-selected) .badge-warn { opacity: 0; }
-.editor:hover .item .badge-warn { opacity: 1; }
 .canvas-height-label { margin: 8px auto 0; }
 .save-hint { background: #1d1d1b; color: #fff; padding: 2px 8px; border-radius: 4px; white-space: nowrap; animation: save-hint-in 0.2s ease-out; }
 @keyframes save-hint-in { from { opacity: 0; transform: translateY(-2px); } }
@@ -455,6 +452,9 @@ body.is-dragging-route-start, body.is-dragging-route-start * { cursor: ns-resize
    (see ParallaxPhoto.tsx). Without the script it simply fills the box. */
 .parallax-layer { position: absolute; inset: 0; }
 .parallax-layer.is-moving { inset: auto; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+/* Fixed layers are not clipped by the frame's overflow, only by its clip-path. */
+.parallax-layer.is-fixed { position: fixed; }
+.photo-frame:has(> .parallax-layer) { clip-path: inset(0); }
 .parallax-layer > .photo-cropped { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
 .cover-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
 .cover-choice { padding: 0; aspect-ratio: 4 / 5; overflow: hidden; border: 2px solid transparent; border-radius: 3px; background: #efefeb; }
